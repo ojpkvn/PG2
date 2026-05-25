@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stationery Inventory</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #f7f6f3;
+      --surface:    #ffffff;
+      --surface2:   #f0efe9;
+      --border:     #dddbd4;
+      --border2:    #c8c6be;
+      --text:       #1a1917;
+      --text2:      #6b6860;
+      --text3:      #a09e98;
+      --success-bg: #edf7f0; --success-b: #a3d9b4; --success-t: #1a6633;
+      --danger-bg:  #fdf0f0; --danger-b:  #f5b8b8; --danger-t:  #991f1f;
+      --warning-t:  #854f0b;
+      --radius:     8px;
+      --radius-lg:  12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 920px; margin: 0 auto; }
+
+    /* ── Inputs & buttons ──────────────────────────────────────────────── */
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus { border-color: #888; box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
+
+    label { font-size: 12px; color: var(--text2); font-weight: 500; display: block; margin-bottom: 4px; }
+
+    button {
+      padding: 7px 13px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.12s, transform 0.1s;
+    }
+    button:hover  { background: var(--surface2); }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ── Cards ─────────────────────────────────────────────────────────── */
+    .card  { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); }
+    .card2 { background: var(--surface2); border-radius: var(--radius); padding: 12px 14px; }
+
+    /* ── Table ─────────────────────────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+    th, td { padding: 10px 12px; }
+    th { font-size: 12px; font-weight: 500; color: var(--text2); background: var(--surface2); border-bottom: 0.5px solid var(--border); }
+    tbody tr { border-bottom: 0.5px solid var(--border); background: var(--surface); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr.active { background: var(--surface2); }
+    tfoot tr { border-top: 0.5px solid var(--border2); background: var(--surface2); }
+
+    /* ── Toast ─────────────────────────────────────────────────────────── */
+    .toast {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1rem;
+      animation: fadeIn 0.2s ease;
+    }
+    .toast.success { background: var(--success-bg); border: 0.5px solid var(--success-b); color: var(--success-t); }
+    .toast.error   { background: var(--danger-bg);  border: 0.5px solid var(--danger-b);  color: var(--danger-t); }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+
+    /* ── Misc ──────────────────────────────────────────────────────────── */
+    .flex  { display: flex; }
+    .gap8  { gap: 8px; }
+    .gap12 { gap: 12px; }
+    .wrap  { flex-wrap: wrap; }
+    .sb    { justify-content: space-between; }
+    .ae    { align-items: flex-end; }
+    .ac    { align-items: center; }
+    .tr    { text-align: right; }
+    .tc    { text-align: center; }
+    .empty { padding: 3rem; text-align: center; color: var(--text3); }
+    .empty i { font-size: 28px; display: block; margin-bottom: 8px; }
+    .empty p { font-size: 14px; }
+    .muted { color: var(--text2); }
+    .small { font-size: 12px; }
+    .bold  { font-weight: 500; }
+    .danger-text { color: var(--danger-t); }
+    .warning-text { color: var(--warning-t); }
+
+    #panel { padding: 1.25rem; margin-bottom: 1.25rem; }
+    #panel h2 { font-size: 16px; font-weight: 500; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="flex sb ac wrap gap8" style="margin-bottom:1.25rem;">
+    <div>
+      <h1 style="font-size:22px;font-weight:500;margin-bottom:3px;">Stationery inventory</h1>
+      <p id="subtitle" class="muted small">Loading…</p>
+    </div>
+    <div class="flex gap8 wrap">
+      <button id="btn-add"><i class="ti ti-plus"></i> Add item</button>
+      <button id="btn-export"><i class="ti ti-download"></i> Export CSV</button>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div id="summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:1.25rem;"></div>
+
+  <!-- Toast -->
+  <div id="toast-area"></div>
+
+  <!-- Form panel (hidden by default) -->
+  <div id="panel" class="card" style="display:none;margin-bottom:1.25rem;">
+    <div class="panel-header">
+      <h2 id="panel-title"></h2>
+      <button id="btn-close-panel"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="panel-body"></div>
+  </div>
+
+  <!-- Inventory table -->
+  <div id="table-wrap" class="card" style="overflow:hidden;"></div>
+
+  <p class="small muted tc" style="margin-top:1rem;">Powered by stationery.py · Flask backend · http://localhost:5000</p>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let inventory  = [];
+let panelMode  = null;   // 'add' | 'edit' | 'sell'
+let activeItem = null;
+let toastTimer = null;
+
+// ── API helpers ───────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const res  = await fetch(path, opts);
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || "Server error");
+  return json;
+}
+
+async function loadInventory() {
+  inventory = await api("GET", "/api/inventory");
+  renderAll();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function flash(msg, type = "success") {
+  clearTimeout(toastTimer);
+  const icon = type === "error" ? "ti-alert-circle" : "ti-circle-check";
+  document.getElementById("toast-area").innerHTML =
+    `<div class="toast ${type}"><i class="ti ${icon}"></i>${msg}</div>`;
+  toastTimer = setTimeout(() => {
+    document.getElementById("toast-area").innerHTML = "";
+  }, 3500);
+}
+
+// ── Summary cards ─────────────────────────────────────────────────────────────
+function renderSummary() {
+  const totalUnits = inventory.reduce((s, i) => s + i.quantity, 0);
+  const totalValue = inventory.reduce((s, i) => s + i.total_price, 0);
+  const avgPrice   = inventory.length ? inventory.reduce((s,i)=>s+i.price,0)/inventory.length : null;
+
+  document.getElementById("subtitle").textContent =
+    `${inventory.length} item${inventory.length !== 1 ? "s" : ""} · ${totalUnits.toLocaleString()} units in stock`;
+
+  const cards = [
+    { label: "Products",        value: inventory.length },
+    { label: "Units in stock",  value: totalUnits.toLocaleString() },
+    { label: "Inventory value", value: `$${totalValue.toFixed(2)}` },
+    { label: "Avg unit price",  value: avgPrice !== null ? `$${avgPrice.toFixed(2)}` : "—" },
+  ];
+
+  document.getElementById("summary").innerHTML = cards.map(c => `
+    <div class="card2">
+      <p class="small muted bold" style="margin-bottom:4px;">${c.label}</p>
+      <p style="font-size:22px;font-weight:500;">${c.value}</p>
+    </div>
+  `).join("");
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+function stockColor(qty) {
+  return qty < 50  ? "danger-text"  :
+         qty < 100 ? "warning-text" : "";
+}
+
+function renderTable() {
+  const wrap = document.getElementById("table-wrap");
+  if (!inventory.length) {
+    wrap.innerHTML = `<div class="empty"><i class="ti ti-package-off"></i><p>No items in inventory. Add one to get started.</p></div>`;
+    return;
+  }
+
+  const totalUnits = inventory.reduce((s, i) => s + i.quantity, 0);
+  const totalValue = inventory.reduce((s, i) => s + i.total_price, 0);
+
+  const rows = inventory.map((item, idx) => {
+    const lowStock = item.quantity < 50
+      ? `<i class="ti ti-alert-triangle" title="Low stock" style="font-size:12px;margin-left:4px;color:var(--warning-t);vertical-align:middle;"></i>`
+      : "";
+    const isActive = activeItem && activeItem.name === item.name ? "active" : "";
+    return `
+      <tr class="${isActive}" data-name="${encodeURIComponent(item.name)}">
+        <td class="tr muted small">${idx + 1}</td>
+        <td class="bold">${item.name}</td>
+        <td class="tr">
+          <span class="${stockColor(item.quantity)}${item.quantity < 100 ? " bold" : ""}">${item.quantity}</span>${lowStock}
+        </td>
+        <td class="tr muted">$${item.price.toFixed(2)}</td>
+        <td class="tr bold">$${item.total_price.toFixed(2)}</td>
+        <td>
+          <div class="flex gap8" style="justify-content:flex-end;">
+            <button class="btn-edit" data-name="${encodeURIComponent(item.name)}" title="Edit" style="padding:4px 7px;">
+              <i class="ti ti-edit" style="font-size:14px;"></i>
+            </button>
+            <button class="btn-sell" data-name="${encodeURIComponent(item.name)}" title="Record sale" style="padding:4px 7px;">
+              <i class="ti ti-shopping-cart-minus" style="font-size:14px;"></i>
+            </button>
+            <button class="btn-delete" data-name="${encodeURIComponent(item.name)}" title="Delete"
+              style="padding:4px 7px;color:var(--danger-t);">
+              <i class="ti ti-trash" style="font-size:14px;"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+  }).join("");
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px;" class="tr">#</th>
+          <th style="text-align:left;">Name</th>
+          <th style="width:80px;" class="tr">Qty</th>
+          <th style="width:100px;" class="tr">Unit price</th>
+          <th style="width:115px;" class="tr">Total value</th>
+          <th style="width:115px;"></th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" class="small muted bold">${inventory.length} product${inventory.length!==1?"s":""}</td>
+          <td class="tr bold">${totalUnits.toLocaleString()}</td>
+          <td></td>
+          <td class="tr bold">$${totalValue.toFixed(2)}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  // Attach row-level button events
+  wrap.querySelectorAll(".btn-edit").forEach(btn =>
+    btn.addEventListener("click", () => openEdit(decodeURIComponent(btn.dataset.name))));
+  wrap.querySelectorAll(".btn-sell").forEach(btn =>
+    btn.addEventListener("click", () => openSell(decodeURIComponent(btn.dataset.name))));
+  wrap.querySelectorAll(".btn-delete").forEach(btn =>
+    btn.addEventListener("click", () => doDelete(decodeURIComponent(btn.dataset.name))));
+}
+
+function renderAll() { renderSummary(); renderTable(); }
+
+// ── Panel helpers ─────────────────────────────────────────────────────────────
+function closePanel() {
+  panelMode  = null;
+  activeItem = null;
+  document.getElementById("panel").style.display = "none";
+  renderTable();
+}
+
+function showPanel(title, bodyHTML) {
+  document.getElementById("panel-title").textContent = title;
+  document.getElementById("panel-body").innerHTML    = bodyHTML;
+  document.getElementById("panel").style.display     = "block";
+}
+
+// ── Add ───────────────────────────────────────────────────────────────────────
+document.getElementById("btn-add").addEventListener("click", () => {
+  panelMode  = "add";
+  activeItem = null;
+  showPanel("Add new item", `
+    <div class="flex gap12 ae wrap">
+      <div style="flex:2 1 180px;">
+        <label>Item name</label>
+        <input type="text" id="f-name" placeholder="e.g. Marker" />
+      </div>
+      <div style="flex:1 1 110px;">
+        <label>Quantity</label>
+        <input type="number" id="f-qty" min="0" placeholder="0" />
+      </div>
+      <div style="flex:1 1 110px;">
+        <label>Unit price ($)</label>
+        <input type="number" id="f-price" min="0" step="0.01" placeholder="0.00" />
+      </div>
+      <div id="f-preview" style="display:none;" class="card2 small muted" style="white-space:nowrap;"></div>
+      <button id="btn-submit"><i class="ti ti-plus"></i> Add item</button>
+    </div>
+  `);
+  attachFormListeners();
+  document.getElementById("f-name").focus();
+});
+
+function attachFormListeners() {
+  const update = () => {
+    const qty   = parseInt(document.getElementById("f-qty")?.value);
+    const price = parseFloat(document.getElementById("f-price")?.value);
+    const prev  = document.getElementById("f-preview");
+    if (prev && !isNaN(qty) && !isNaN(price)) {
+      prev.style.display = "";
+      prev.innerHTML = `Total: <strong>$${(Math.round(qty * price * 100)/100).toFixed(2)}</strong>`;
+    } else if (prev) {
+      prev.style.display = "none";
+    }
+  };
+  ["f-qty", "f-price"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", update);
+  });
+  document.getElementById("btn-submit")?.addEventListener("click", handleSubmit);
+  document.querySelectorAll("#panel-body input").forEach(el =>
+    el.addEventListener("keydown", e => { if (e.key === "Enter") handleSubmit(); }));
+}
+
+async function handleSubmit() {
+  const name  = document.getElementById("f-name")?.value.trim();
+  const qty   = document.getElementById("f-qty")?.value;
+  const price = document.getElementById("f-price")?.value;
+
+  try {
+    if (panelMode === "add") {
+      await api("POST", "/api/inventory", { name, quantity: qty, price });
+      flash(`"${name}" added to inventory.`);
+    } else {
+      await api("PUT", `/api/inventory/${encodeURIComponent(activeItem.name)}`, { name, quantity: qty, price });
+      flash(`"${name}" updated.`);
+    }
+    await loadInventory();
+    closePanel();
+  } catch (err) {
+    flash(err.message, "error");
+  }
+}
+
+// ── Edit ──────────────────────────────────────────────────────────────────────
+function openEdit(name) {
+  const item = inventory.find(i => i.name === name);
+  if (!item) return;
+  panelMode  = "edit";
+  activeItem = item;
+  showPanel(`Edit "${item.name}"`, `
+    <div class="flex gap12 ae wrap">
+      <div style="flex:2 1 180px;">
+        <label>Item name</label>
+        <input type="text" id="f-name" value="${item.name}" />
+      </div>
+      <div style="flex:1 1 110px;">
+        <label>Quantity</label>
+        <input type="number" id="f-qty" min="0" value="${item.quantity}" />
+      </div>
+      <div style="flex:1 1 110px;">
+        <label>Unit price ($)</label>
+        <input type="number" id="f-price" min="0" step="0.01" value="${item.price.toFixed(2)}" />
+      </div>
+      <div id="f-preview" class="card2 small muted"></div>
+      <button id="btn-submit"><i class="ti ti-check"></i> Save changes</button>
+    </div>
+  `);
+  attachFormListeners();
+  // Trigger preview immediately
+  const prev = document.getElementById("f-preview");
+  if (prev) prev.innerHTML = `Total: <strong>$${item.total_price.toFixed(2)}</strong>`;
+  renderTable();
+}
+
+// ── Sell ──────────────────────────────────────────────────────────────────────
+function openSell(name) {
+  const item = inventory.find(i => i.name === name);
+  if (!item) return;
+  panelMode  = "sell";
+  activeItem = item;
+  showPanel(`Record sale — ${item.name}`, `
+    <div class="flex gap12 ae wrap">
+      <div class="card2 small muted">
+        Current stock: <strong class="${stockColor(item.quantity)}">${item.quantity}</strong> units
+      </div>
+      <div style="flex:0 0 150px;">
+        <label>Quantity sold</label>
+        <input type="number" id="s-qty" min="1" max="${item.quantity}" placeholder="0" />
+      </div>
+      <button id="btn-sell-confirm"><i class="ti ti-check"></i> Confirm sale</button>
+    </div>
+  `);
+  document.getElementById("btn-sell-confirm").addEventListener("click", doSell);
+  document.getElementById("s-qty").addEventListener("keydown", e => { if (e.key === "Enter") doSell(); });
+  document.getElementById("s-qty").focus();
+  renderTable();
+}
+
+async function doSell() {
+  const qty = document.getElementById("s-qty").value;
+  try {
+    await api("POST", `/api/inventory/${encodeURIComponent(activeItem.name)}/sell`, { quantity: qty });
+    flash(`Sold ${qty} unit(s) of "${activeItem.name}".`);
+    await loadInventory();
+    closePanel();
+  } catch (err) {
+    flash(err.message, "error");
+  }
+}
+
+// ── Delete ────────────────────────────────────────────────────────────────────
+async function doDelete(name) {
+  if (!confirm(`Remove "${name}" from inventory?`)) return;
+  try {
+    await api("DELETE", `/api/inventory/${encodeURIComponent(name)}`);
+    flash(`"${name}" removed from inventory.`);
+    if (activeItem?.name === name) closePanel();
+    await loadInventory();
+  } catch (err) {
+    flash(err.message, "error");
+  }
+}
+
+// ── Export CSV ────────────────────────────────────────────────────────────────
+document.getElementById("btn-export").addEventListener("click", () => {
+  if (!inventory.length) return flash("Inventory is empty — nothing to export.", "error");
+  window.location.href = "/api/export";
+  flash("CSV download started.");
+});
+
+// ── Close panel ───────────────────────────────────────────────────────────────
+document.getElementById("btn-close-panel").addEventListener("click", closePanel);
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+loadInventory().catch(() =>
+  flash("Cannot connect to server. Make sure app.py is running.", "error")
+);
+</script>
+</body>
+</html>
